@@ -151,13 +151,6 @@ dieta-ai/
 * Cálculo automático de Taxa Metabólica Basal via equação **Mifflin-St Jeor** e Gasto Energético Total (GET/TDEE) parametrizado para o usuário (190 cm, 40 anos, homem, musculação 4x/semana + cardio moderado).
 * Metas parametrizáveis por `g/kg` ou valores absolutos, suportando tetos proteicos agressivos (de 2.0 a 2.5g/kg de peso corporal, ou trava fixa de até 240g de proteína/dia).
 
-### Módulo 2: Simulador de Buffer de Evento Social (Engenharia Reversa)
-* Alocação prévia do evento social antes do planejamento das refeições diárias:
-  * Presets: *Noite da Pizza (3-4 fatias)*, *Festa Infantil (Salgadinhos/Doces)*, *Churrasco/Almoço de Família*, ou *Input Customizado*.
-* O sistema abate as calorias e macronutrientes do orçamento total e calcula:
-  * **Orçamento Limpo Restante** (Kcal, Proteínas, Carboidratos e Gorduras livres para o restante do dia).
-  * **Índice de Densidade Proteica Exigida (`g de proteína / 100 kcal`):** Indicador crítico que alerta quando o dia exigirá fontes puras de proteína magra.
-
 ### Módulo 3: Construtor de Refeições & Banco de Alimentos Realista
 * Janelas práticas de consumo: *Café da Manhã / Pré-Treino*, *Almoço*, *Lanche da Tarde*, *Jantar / Evento*.
 * Banco de alimentos pré-populado com a dieta real: Sassami desfiado, feijão preto, batata-doce cozida, ovos inteiros, claras de ovo, Whey Protein Growth (30g), receita bolo/cappuccino de whey, arroz branco, pão integral, e alimentos de eventos sociais (pizzas, salgados, bolos).
