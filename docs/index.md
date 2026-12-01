@@ -43,7 +43,6 @@ Esta documentação foi elaborada em duas camadas de profundidade:
    - [Arquitetura do Sistema](/guide/architecture)
 2. **Engenharia e Regras de Domínio (Nível 2):** Detalha minuciosamente as fórmulas matemáticas, algoritmos dos solvers, auditorias de segurança e integrações de infraestrutura.
    - [Módulo 1: Motor Biométrico & Fibras](/guide/biometrics)
-   - [Módulo 2: Simulador de Buffer Reverso](/guide/reverse-buffer)
    - [Módulo 3: Construtor de Refeições & Solver](/guide/meal-builder)
    - [Módulo 4: Auditor Lógico Implacável](/guide/logic-auditor)
    - [Módulo 5: Banco de Calorias Semanal](/guide/calorie-bank)

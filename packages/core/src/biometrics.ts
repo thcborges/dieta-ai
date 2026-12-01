@@ -33,6 +33,14 @@ export interface MacroTargets {
   fiberGrams: number;
 }
 
+export interface MacroBudget {
+  calories: number;
+  proteinGrams: number;
+  carbGrams: number;
+  fatGrams: number;
+  fiberGrams?: number;
+}
+
 export interface ResolveBmrInput {
   source: BmrSource;
   manualBmr?: number;

@@ -29,10 +29,10 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     const loginBtn = screen.getByRole('button', { name: /Entrar com Google/i });
     fireEvent.click(loginBtn);
 
-    // Agora o dashboard está visível
-    expect(await screen.findByText(/Buffer de Evento Social/i)).toBeInTheDocument();
+    // Agora o dashboard está visível e sem o simulador de evento social
+    expect(await screen.findByText(/Auto-Completar Proteína/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Buffer de Evento Social/i)).not.toBeInTheDocument();
     expect(screen.getByText(/MacroMetrics Pro/i)).toBeInTheDocument();
-    expect(screen.getByText(/Auto-Completar Proteína/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Controlar Macros/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sair/i })).toBeInTheDocument();
   });
@@ -91,7 +91,7 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     expect(screen.queryByText(/Gerenciamento de Conta & LGPD/i)).not.toBeInTheDocument();
   });
 
-  it('deve selecionar um evento de pizza, atualizar totais e permitir remover reserva', () => {
+  it('NÃO deve exibir o módulo de Simulador de Buffer de Evento Social no dashboard', () => {
     localStorage.setItem(
       'macrometrics_auth_user',
       JSON.stringify({
@@ -104,15 +104,10 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
 
     render(<App />);
 
-    const pizzaButton = screen.getByRole('button', { name: /Noite da Pizza/i });
-    fireEvent.click(pizzaButton);
-
-    expect(screen.getAllByText(/Densidade Proteica Exigida/i).length).toBeGreaterThan(0);
-
-    const removeBufferBtn = screen.getByRole('button', { name: /Remover Reserva/i });
-    fireEvent.click(removeBufferBtn);
-
-    expect(screen.queryByText(/Densidade Proteica Exigida/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Simulador de Buffer de Evento Social/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Noite da Pizza/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Festa Infantil/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Churrasco em Família/i })).not.toBeInTheDocument();
   });
 
   it('deve executar o auto-completar proteína via modal e adicionar novo alimento no jantar', () => {
@@ -588,7 +583,7 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     fireEvent.click(backBtn);
 
     // Retorna para a tela principal do diário
-    expect(await screen.findByText(/Buffer de Evento Social/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Auto-Completar Proteína/i)).toBeInTheDocument();
   });
 });
 

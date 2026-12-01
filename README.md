@@ -24,10 +24,6 @@ O **MacroMetrics Pro** difere-se radicalmente de diários passivos de calorias (
 - Cálculo automático da Taxa Metabólica Basal via equação **Mifflin-St Jeor** e Gasto Energético Total (GET/TDEE).
 - Metas parametrizáveis por `g/kg` ou valores absolutos, suportando tetos proteicos agressivos (de 2.0 a 2.5 g/kg de peso corporal).
 
-### Módulo 2: Simulador de Buffer de Evento Social (Engenharia Reversa)
-- Alocação prévia de eventos (*Noite da Pizza*, *Churrasco*, *Festa Infantil* ou *Customizado*).
-- Dedução automática do orçamento total e cálculo do **Orçamento Limpo Restante** e do **Índice de Densidade Proteica Exigida** (`g de proteína / 100 kcal`).
-
 ### Módulo 3: Construtor de Refeições & Banco de Alimentos
 - Janelas práticas: *Café da Manhã / Pré-Treino*, *Almoço*, *Lanche da Tarde*, *Jantar / Evento*.
 - **Solver "Auto-Completar Proteína":** Algoritmo determinístico que calcula a gramatura exata de fontes magras (Sassami, Whey Protein) para zerar o déficit proteico sem ultrapassar gorduras e calorias.
