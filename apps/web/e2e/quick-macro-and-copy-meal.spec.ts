@@ -11,17 +11,13 @@ test.describe('Lançamento Rápido por Macros e Cópia Customizada de Refeição
     await expect(page.getByRole('heading', { name: 'Café da Manhã / Pré-Treino' })).toBeVisible({ timeout: 20000 });
   });
 
-  test('deve permitir realizar lançamento rápido de macros totais via modal de raio (Zap)', async ({ page }) => {
-    // 1. Localiza o botão de raio na janela de almoço
-    const quickMacroButtons = page.getByRole('button', { name: 'Lançamento Rápido de Macros' });
-    await expect(quickMacroButtons.first()).toBeVisible();
-    // Clica no botão da janela de Almoço (segunda janela)
-    await quickMacroButtons.nth(1).click();
+  test('deve permitir realizar lançamento rápido de macros totais via aba Resumo Macros', async ({ page }) => {
+    // 1. Abre o modal de lançamento do Almoço e seleciona a aba Resumo Macros
+    await page.getByRole('button', { name: /Lançar em Almoço/i }).click();
 
-    // 2. Verifica a abertura do modal M3
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('Lançamento Rápido de Macros')).toBeVisible();
+    await dialog.getByRole('tab', { name: /Resumo Macros/i }).click();
 
     // 3. Preenche os campos do formulário
     await dialog.getByLabel(/Descrição/i).fill('Prato Feito Foto Gemini');
@@ -47,10 +43,10 @@ test.describe('Lançamento Rápido por Macros e Cópia Customizada de Refeição
   });
 
   test('deve permitir abrir modal de cópia de refeição, ajustar porção e replicar para outra janela', async ({ page }) => {
-    // 1. Garante que há ao menos um alimento no almoço fazendo lançamento rápido
-    const quickMacroButtons = page.getByRole('button', { name: 'Lançamento Rápido de Macros' });
-    await quickMacroButtons.nth(1).click();
+    // 1. Garante que há ao menos um alimento no almoço fazendo lançamento via Resumo Macros
+    await page.getByRole('button', { name: /Lançar em Almoço/i }).click();
     const quickDialog = page.getByRole('dialog');
+    await quickDialog.getByRole('tab', { name: /Resumo Macros/i }).click();
     await quickDialog.getByLabel(/Descrição/i).fill('Sassami Grelhado com Arroz');
     await quickDialog.getByLabel(/Calorias/i).fill('400');
     await quickDialog.getByLabel(/Proteínas/i).fill('40');
@@ -60,11 +56,11 @@ test.describe('Lançamento Rápido por Macros e Cópia Customizada de Refeição
     await expect(quickDialog).not.toBeVisible();
     await expect(page.getByText('Sassami Grelhado com Arroz')).toBeVisible();
 
-    // 2. Abre o modal de copiar refeição do Almoço
-    const copyMealButtons = page.getByRole('button', { name: 'Copiar Refeição' });
-    await copyMealButtons.nth(1).click();
-
+    // 2. Abre o modal de lançamento do Jantar e alterna para aba Copiar (com origem Almoço)
+    await page.getByRole('button', { name: /Lançar em Jantar \/ Evento/i }).click();
     const copyDialog = page.getByRole('dialog');
+    await copyDialog.getByRole('tab', { name: /^Copiar$/i }).click();
+    await copyDialog.getByLabel(/Refeição de Origem/i).selectOption('lunch');
     await expect(copyDialog).toBeVisible();
     await expect(copyDialog.getByText('Sassami Grelhado com Arroz')).toBeVisible();
 
@@ -75,15 +71,11 @@ test.describe('Lançamento Rápido por Macros e Cópia Customizada de Refeição
     // Total de calorias e proteínas deve ser recalculado proporcionalmente no modal (400 * 1.5 = 600 kcal, 40 * 1.5 = 60g P)
     await expect(copyDialog.getByText('Total: 600 kcal • 60g P')).toBeVisible();
 
-    // 4. Seleciona destino: Jantar / Evento
-    const targetSelect = copyDialog.getByLabel(/Refeição de Destino/i);
-    await targetSelect.selectOption('dinner_event');
-
-    // 5. Confirma a cópia
+    // 4. Confirma a cópia (destino travado em Jantar / Evento)
     await copyDialog.getByRole('button', { name: /Confirmar Cópia/i }).click();
     await expect(copyDialog).not.toBeVisible();
 
-    // 6. O item deve agora constar na listagem do diário com 600 kcal
+    // 5. O item deve agora constar na listagem do diário com 600 kcal
     await expect(page.getByText(/600 kcal • 60g P • 67\.5g C • 7\.5g G/i).first()).toBeVisible();
   });
 });

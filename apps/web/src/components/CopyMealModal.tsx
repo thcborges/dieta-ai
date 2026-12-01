@@ -35,6 +35,8 @@ export interface CopyMealModalProps {
   onLoadMealsForDate?: (date: string) => Promise<MealMap> | MealMap;
   currentUser?: { id: string } | null;
   availableHistoryDates?: string[];
+  embedded?: boolean;
+  lockTargetWindow?: boolean;
 }
 
 interface EditableCopyItem extends LoggedFood {
@@ -73,6 +75,8 @@ export const CopyMealModal: React.FC<CopyMealModalProps> = ({
   onLoadMealsForDate,
   currentUser,
   availableHistoryDates,
+  embedded = false,
+  lockTargetWindow = false,
 }) => {
   const [sourceDate, setSourceDate] = useState<string>(currentDate);
   const [sourceWindow, setSourceWindow] = useState<MealWindow>(initialSourceWindow);
@@ -281,41 +285,10 @@ export const CopyMealModal: React.FC<CopyMealModalProps> = ({
   const totalFat = Math.round(itemsToCopy.reduce((acc, i) => acc + i.fat, 0) * 10) / 10;
   const totalFiber = Math.round(itemsToCopy.reduce((acc, i) => acc + (i.fiber ?? 0), 0) * 10) / 10;
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="copy-meal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
-    >
-      <div className="bg-m3-surface-container-high border border-m3-outline rounded-2xl p-5 max-w-lg w-full text-m3-on-surface shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-        {/* Cabeçalho */}
-        <div className="flex items-center justify-between pb-3 border-b border-m3-outline-variant/50 mb-4">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-m3-surface-container text-m3-primary">
-              <Copy className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 id="copy-meal-title" className="text-sm font-semibold text-m3-on-surface">
-                Copiar Refeição
-              </h3>
-              <p className="text-[11px] text-m3-outline">
-                Duplique refeições do dia atual ou de datas anteriores com controle total de itens e porções.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="text-m3-outline hover:text-m3-on-surface p-1 rounded-lg transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Seleção de Origem e Destino */}
-        <div className="space-y-3 mb-4 bg-m3-surface-container-low p-3.5 rounded-xl border border-m3-outline-variant/60">
+  const bodyContent = (
+    <div className="space-y-4">
+      {/* Seleção de Origem e Destino */}
+      <div className="space-y-3 bg-m3-surface-container-low p-3.5 rounded-xl border border-m3-outline-variant/60">
           {/* Data de Origem */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
@@ -418,8 +391,9 @@ export const CopyMealModal: React.FC<CopyMealModalProps> = ({
                 id="copy-target-window"
                 aria-label="Refeição de Destino"
                 value={targetWindow}
+                disabled={lockTargetWindow}
                 onChange={e => setTargetWindow(e.target.value as MealWindow)}
-                className="w-full bg-m3-surface-container border border-m3-outline-variant rounded-xl px-3 py-1.5 text-xs text-m3-on-surface font-medium focus:outline-none focus:border-m3-primary"
+                className="w-full bg-m3-surface-container border border-m3-outline-variant rounded-xl px-3 py-1.5 text-xs text-m3-on-surface font-medium focus:outline-none focus:border-m3-primary disabled:opacity-70"
               >
                 {Object.entries(WINDOW_META).map(([key, meta]) => (
                   <option key={key} value={key}>
@@ -533,6 +507,46 @@ export const CopyMealModal: React.FC<CopyMealModalProps> = ({
             <span>Confirmar Cópia</span>
           </button>
         </div>
+      </div>
+  );
+
+  if (embedded) {
+    return bodyContent;
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="copy-meal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
+    >
+      <div className="bg-m3-surface-container-high border border-m3-outline rounded-2xl p-5 max-w-lg w-full text-m3-on-surface shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+        {/* Cabeçalho */}
+        <div className="flex items-center justify-between pb-3 border-b border-m3-outline-variant/50 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-m3-surface-container text-m3-primary">
+              <Copy className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 id="copy-meal-title" className="text-sm font-semibold text-m3-on-surface">
+                Copiar Refeição
+              </h3>
+              <p className="text-[11px] text-m3-outline">
+                Duplique refeições do dia atual ou de datas anteriores com controle total de itens e porções.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="text-m3-outline hover:text-m3-on-surface p-1 rounded-lg transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        {bodyContent}
       </div>
     </div>
   );

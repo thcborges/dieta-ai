@@ -15,6 +15,7 @@ import { diaryRoutes as singleDiaryRoutes } from './routes/diary.route.js';
 import { diaryRoutes as dateDiaryRoutes } from './routes/diaries.route.js';
 import { recipeRoutes } from './routes/recipes.route.js';
 import { photoAnalysisRoutes } from './routes/photo-analysis.route.js';
+import { textMealAnalysisRoutes } from './routes/text-meal-analysis.route.js';
 
 export function resolveStaticPath(): string | null {
   if (process.env.STATIC_PATH && fs.existsSync(process.env.STATIC_PATH)) {
@@ -38,6 +39,7 @@ export interface BuildAppOptions {
   bodyLimit?: number;
   foodEstimateService?: import('./services/vertex-food-estimate.service.js').VertexFoodEstimateService;
   photoAnalysisService?: import('./services/vertex-photo-analysis.service.js').VertexPhotoAnalysisService;
+  textMealAnalysisService?: import('./services/vertex-text-meal-analysis.service.js').VertexTextMealAnalysisService;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -70,6 +72,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(recipeRoutes);
   await app.register(photoAnalysisRoutes, {
     photoAnalysisService: options.photoAnalysisService,
+  });
+  await app.register(textMealAnalysisRoutes, {
+    textMealAnalysisService: options.textMealAnalysisService,
   });
 
   // Servir SPA estático se diretório existir
