@@ -29,10 +29,10 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     const loginBtn = screen.getByRole('button', { name: /Entrar com Google/i });
     fireEvent.click(loginBtn);
 
-    // Agora o dashboard está visível
-    expect(await screen.findByText(/Buffer de Evento Social/i)).toBeInTheDocument();
+    // Agora o dashboard está visível e sem o simulador de evento social
+    expect(await screen.findByText(/Auto-Completar Proteína/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Buffer de Evento Social/i)).not.toBeInTheDocument();
     expect(screen.getByText(/MacroMetrics Pro/i)).toBeInTheDocument();
-    expect(screen.getByText(/Auto-Completar Proteína/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Controlar Macros/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sair/i })).toBeInTheDocument();
   });
@@ -91,7 +91,7 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     expect(screen.queryByText(/Gerenciamento de Conta & LGPD/i)).not.toBeInTheDocument();
   });
 
-  it('deve selecionar um evento de pizza, atualizar totais e permitir remover reserva', () => {
+  it('NÃO deve exibir o módulo de Simulador de Buffer de Evento Social no dashboard', () => {
     localStorage.setItem(
       'macrometrics_auth_user',
       JSON.stringify({
@@ -104,15 +104,10 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
 
     render(<App />);
 
-    const pizzaButton = screen.getByRole('button', { name: /Noite da Pizza/i });
-    fireEvent.click(pizzaButton);
-
-    expect(screen.getAllByText(/Densidade Proteica Exigida/i).length).toBeGreaterThan(0);
-
-    const removeBufferBtn = screen.getByRole('button', { name: /Remover Reserva/i });
-    fireEvent.click(removeBufferBtn);
-
-    expect(screen.queryByText(/Densidade Proteica Exigida/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Simulador de Buffer de Evento Social/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Noite da Pizza/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Festa Infantil/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Churrasco em Família/i })).not.toBeInTheDocument();
   });
 
   it('deve executar o auto-completar proteína via modal e adicionar novo alimento no jantar', () => {
@@ -216,12 +211,16 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     // Modal fechou
     expect(screen.queryByText(/Cadastrar Novo Alimento/i)).not.toBeInTheDocument();
 
-    // Alimento cadastrado foi selecionado no select
-    const select = screen.getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
+    // Abre o modal de lançamento do Almoço para visualizar e lançar o alimento cadastrado
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+    // Seleciona o alimento cadastrado na lista ou select dentro do modal e lança
+    const modal = screen.getByRole('dialog');
+    const select = within(modal).getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
     expect(select.value).toContain('custom_');
 
-    // Lança o alimento na janela de refeição ativa (Almoço)
-    const launchBtn = screen.getByRole('button', { name: /Lançar/i });
+    // Lança o alimento no Almoço
+    const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
     fireEvent.click(launchBtn);
 
     // Deve estar visível na lista de alimentos consumidos
@@ -296,8 +295,10 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     const persistedFood = await screen.findByText(/Sassami Persistido Firestore/i);
     expect(persistedFood).toBeInTheDocument();
 
-    // Dispara adição de outro alimento para verificar persistência PUT
-    const launchBtn = screen.getByRole('button', { name: /Lançar/i });
+    // Dispara adição de outro alimento pelo modal do Almoço para verificar persistência PUT
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+    const modal = screen.getByRole('dialog');
+    const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
     fireEvent.click(launchBtn);
 
     // Verifica que PUT foi disparado
@@ -375,13 +376,13 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
 
     expect(await screen.findByText(/Orçamento Diário de Macronutrientes/i)).toBeInTheDocument();
 
-    // Clica no botão de raio do almoço
-    const quickMacroBtns = screen.getAllByTitle(/Lançamento Rápido de Macros/i);
-    expect(quickMacroBtns.length).toBe(4);
-    fireEvent.click(quickMacroBtns[1]!); // Almoço
+    // Clica no botão Lançar do almoço e abre a aba Resumo Macros
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
 
-    // Modal de macros rápidos abre
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // Modal unificado abre -> seleciona aba Resumo Macros
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('tab', { name: /Resumo Macros/i }));
     fireEvent.change(screen.getByLabelText(/Descrição \/ Nome da Refeição/i), {
       target: { value: 'Prato Executivo Análise Gemini' },
     });
@@ -458,12 +459,13 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
 
     render(<App />);
 
-    // Clica em copiar refeição do almoço
-    const copyBtns = screen.getAllByTitle(/Copiar Refeição/i);
-    fireEvent.click(copyBtns[1]!); // Almoço
+    // Clica em Lançar em Almoço e alterna para a aba Copiar
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('tab', { name: /^Copiar$/i }));
 
     // Seleciona Ontem como data de origem dentro do modal
-    const yesterdayBtns = screen.getAllByRole('button', { name: /Ontem/i });
+    const yesterdayBtns = within(dialog).getAllByRole('button', { name: /Ontem/i });
     fireEvent.click(yesterdayBtns[yesterdayBtns.length - 1]!);
 
     // Deve carregar os itens de ontem
@@ -588,7 +590,7 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     fireEvent.click(backBtn);
 
     // Retorna para a tela principal do diário
-    expect(await screen.findByText(/Buffer de Evento Social/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Auto-Completar Proteína/i)).toBeInTheDocument();
   });
 });
 

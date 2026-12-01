@@ -8,12 +8,14 @@ test.describe('Scanner Óptico de Código de Barras e QR Code (Módulo 3)', () =
     if (await loginButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       await loginButton.click();
     }
-    await expect(page.getByText('Lançamento Rápido de Alimentos')).toBeVisible();
+    await expect(page.getByText('Diário Alimentar & Atalhos')).toBeVisible();
+    await page.getByRole('button', { name: /Lançar em Almoço/i }).click();
   });
 
   test('deve abrir o modal de scanner, exibir viewfinder e permitir busca por código com sucesso', async ({ page }) => {
-    // 1. Clica no botão "Escanear Código"
-    const scanButton = page.getByRole('button', { name: /Escanear Código/i });
+    const modal = page.getByRole('dialog');
+    // 1. Clica no botão "Escanear Código" dentro do modal da refeição
+    const scanButton = modal.getByRole('button', { name: /Escanear Código/i });
     await expect(scanButton).toBeVisible();
     await scanButton.click();
 

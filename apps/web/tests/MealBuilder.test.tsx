@@ -72,7 +72,7 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
     expect(onAutoComplete).toHaveBeenCalled();
   });
 
-  it('deve permitir copiar refeições entre janelas', () => {
+  it('deve permitir copiar refeições entre janelas pelo modal da refeição', () => {
     const onCopyMeal = vi.fn();
 
     render(
@@ -87,16 +87,15 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       />
     );
 
-    const copyButtons = screen.getAllByTitle(/Copiar Refeição/i);
-    expect(copyButtons.length).toBeGreaterThan(0);
-    fireEvent.click(copyButtons[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Café da Manhã \/ Pré-Treino/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Copiar$/i }));
 
     const confirmBtn = screen.getByRole('button', { name: /Confirmar Cópia/i });
     fireEvent.click(confirmBtn);
     expect(onCopyMeal).toHaveBeenCalled();
   });
 
-  it('deve adicionar um alimento através do formulário de lançamento rápido', () => {
+  it('deve adicionar um alimento através do modal da refeição (aba Itens)', () => {
     const onAddFood = vi.fn();
 
     render(
@@ -111,15 +110,19 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       />
     );
 
-    const gramInput = screen.getByRole('spinbutton');
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+    const modal = screen.getByRole('dialog');
+    const gramInput = within(modal).getByRole('spinbutton');
     fireEvent.change(gramInput, { target: { value: '150' } });
 
-    const launchButton = screen.getByRole('button', { name: /Lançar/i });
+    const launchButton = within(modal).getByRole('button', { name: /^Lançar$/i });
     fireEvent.click(launchButton);
 
-    expect(onAddFood).toHaveBeenCalled();
-    const calledArgs = onAddFood.mock.calls[0];
-    expect(calledArgs[1].grams).toBe(150);
+    expect(onAddFood).toHaveBeenCalledWith(
+      'lunch',
+      expect.objectContaining({ grams: 150 })
+    );
   });
 
   it('deve adicionar um alimento clicando em um chip de alimento frequente', () => {
@@ -168,7 +171,7 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
     expect(onRemoveFood).toHaveBeenCalledWith('breakfast', '1');
   });
 
-  it('deve priorizar itens mais comuns no select para a refeição selecionada e atualizar ao trocar a janela', () => {
+  it('deve priorizar itens mais comuns no select para a refeição selecionada e atualizar ao trocar a janela (Busca Rápida Global)', () => {
     render(
       <MealBuilder
         meals={mockMeals}
@@ -180,6 +183,10 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         remainingCalories={400}
       />
     );
+
+    // Painel global começa fechado por padrão
+    expect(screen.queryByLabelText(/Janela de Refeição/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Busca Rápida Global/i }));
 
     // No almoço (padrão inicial), grupo de comuns deve conter Sassami e Feijão
     const select = screen.getByLabelText(/Alimento Selecionado/i);
@@ -194,7 +201,7 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
     expect(screen.getByRole('group', { name: /Mais Comuns para Café da Manhã/i })).toBeInTheDocument();
   });
 
-  it('deve permitir consultar alimento no banco de dados local primeiro', () => {
+  it('deve permitir consultar alimento no banco de dados local primeiro dentro do modal da refeição', () => {
     render(
       <MealBuilder
         meals={mockMeals}
@@ -206,6 +213,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         remainingCalories={400}
       />
     );
+
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
 
     const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
     fireEvent.change(searchInput, { target: { value: 'Feijão' } });
@@ -257,6 +266,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
     const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
     fireEvent.change(searchInput, { target: { value: 'Iogurte Grego Frutas' } });
 
@@ -292,6 +303,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
     const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
     fireEvent.change(searchInput, { target: { value: 'Comida Inexistente' } });
 
@@ -320,6 +333,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
     const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
     fireEvent.change(searchInput, { target: { value: 'whey' } });
 
@@ -337,11 +352,12 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
     fireEvent.click(selectBlackSkullBtn);
 
     // Deve atualizar o seletor principal e porção recomendada
-    const select = screen.getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
+    const modal = screen.getByRole('dialog');
+    const select = within(modal).getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
     expect(select.value).toBe('whey_black_skull');
 
     // Lança o alimento selecionado
-    const launchBtn = screen.getByRole('button', { name: /^Lançar$/i });
+    const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
     fireEvent.click(launchBtn);
 
     expect(onAddFood).toHaveBeenCalled();
@@ -364,6 +380,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         remainingCalories={400}
       />
     );
+
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
 
     const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
     // Digita "whey growth" - busca reativa em tempo real
@@ -399,6 +417,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
     const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
     // Digita com repetição de letras e sem espaço: "whey blackskulll"
     fireEvent.change(searchInput, { target: { value: 'whey blackskulll' } });
@@ -431,6 +451,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         remainingCalories={400}
       />
     );
+
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
 
     const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
     fireEvent.change(searchInput, { target: { value: 'frango' } });
@@ -491,12 +513,15 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
     const saved = onRegisterFood.mock.calls[0][0];
     expect(saved.name).toBe('Tilápia Grelhada');
 
-    // Alimento cadastrado deve estar selecionado no dropdown
-    const select = screen.getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+    // Alimento cadastrado deve estar selecionado no dropdown do modal
+    const modal = screen.getByRole('dialog');
+    const select = within(modal).getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
     expect(select.value).toBe(saved.id);
 
     // Clicar em Lançar adiciona o novo alimento à refeição
-    const launchBtn = screen.getByRole('button', { name: /Lançar/i });
+    const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
     fireEvent.click(launchBtn);
 
     expect(onAddFood).toHaveBeenCalled();
@@ -517,6 +542,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         remainingCalories={400}
       />
     );
+
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
 
     const scanBtn = screen.getByRole('button', { name: /Escanear Código/i });
     expect(scanBtn).toBeInTheDocument();
@@ -552,6 +579,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
     const scanBtn = screen.getByRole('button', { name: /Escanear Código/i });
     fireEvent.click(scanBtn);
 
@@ -579,6 +608,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
       const servingInput = screen.getByLabelText(/Porção \(Gramas\)/i) as HTMLInputElement;
       expect(servingInput.value).not.toBe('');
 
@@ -603,11 +634,14 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      const servingInput = screen.getByLabelText(/Porção \(Gramas\)/i) as HTMLInputElement;
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+      const modal = screen.getByRole('dialog');
+      const servingInput = within(modal).getByLabelText(/Porção \(Gramas\)/i) as HTMLInputElement;
       fireEvent.change(servingInput, { target: { value: '150' } });
       expect(servingInput.value).toBe('150');
 
-      const launchBtn = screen.getByRole('button', { name: /Lançar/i });
+      const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
       fireEvent.click(launchBtn);
 
       expect(onAddFood).toHaveBeenCalled();
@@ -629,10 +663,13 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      const servingInput = screen.getByLabelText(/Porção \(Gramas\)/i) as HTMLInputElement;
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+      const modal = screen.getByRole('dialog');
+      const servingInput = within(modal).getByLabelText(/Porção \(Gramas\)/i) as HTMLInputElement;
       fireEvent.change(servingInput, { target: { value: '' } });
 
-      const launchBtn = screen.getByRole('button', { name: /Lançar/i });
+      const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
       fireEvent.click(launchBtn);
 
       expect(onAddFood).not.toHaveBeenCalled();
@@ -651,11 +688,14 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      const select = screen.getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+      const modal = screen.getByRole('dialog');
+      const select = within(modal).getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
       fireEvent.change(select, { target: { value: 'whey_growth_30g' } });
 
       expect(select.value).toBe('whey_growth_30g');
-      const servingInput = screen.getByLabelText(/Porção \(Gramas\)/i) as HTMLInputElement;
+      const servingInput = within(modal).getByLabelText(/Porção \(Gramas\)/i) as HTMLInputElement;
       expect(servingInput.value).toBe('30');
     });
 
@@ -672,6 +712,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
       const searchInput = screen.getByPlaceholderText(/Consultar alimento ou código de barras/i);
       fireEvent.change(searchInput, { target: { value: 'InexistenteXYZ123' } });
 
@@ -685,7 +727,7 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       expect(screen.getByText(/Cadastrar Novo Alimento/i)).toBeInTheDocument();
     });
 
-    it('deve exibir botão de raio ao lado do botão de copiar e abrir o modal de Lançamento Rápido de Macros', () => {
+    it('deve abrir a aba Resumo Macros pelo modal da refeição e lançar macros totais corretamente', () => {
       const onAddFood = vi.fn();
 
       render(
@@ -700,27 +742,24 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      const quickMacroBtns = screen.getAllByTitle(/Lançamento Rápido de Macros/i);
-      expect(quickMacroBtns.length).toBe(4);
+      // Clica no botão Lançar do almoço e escolhe Resumo Macros
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+      const modal = screen.getByRole('dialog');
+      fireEvent.click(within(modal).getByRole('tab', { name: /Resumo Macros/i }));
 
-      // Clica no botão de raio do almoço
-      fireEvent.click(quickMacroBtns[1]!);
+      expect(within(modal).getByLabelText(/Descrição \/ Nome da Refeição/i)).toBeInTheDocument();
 
-      // Modal de macros rápidos aberto
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(screen.getByText(/Lançamento Rápido de Macros/i)).toBeInTheDocument();
-
-      fireEvent.change(screen.getByLabelText(/Descrição \/ Nome da Refeição/i), {
+      fireEvent.change(within(modal).getByLabelText(/Descrição \/ Nome da Refeição/i), {
         target: { value: 'Prato Gemini Foto' },
       });
-      fireEvent.change(screen.getByLabelText(/Calorias \(kcal\)/i), {
+      fireEvent.change(within(modal).getByLabelText(/Calorias \(kcal\)/i), {
         target: { value: '520' },
       });
-      fireEvent.change(screen.getByLabelText(/Proteínas \(g\)/i), {
+      fireEvent.change(within(modal).getByLabelText(/Proteínas \(g\)/i), {
         target: { value: '45' },
       });
 
-      const submitBtn = screen.getByRole('button', { name: /Lançar na Refeição/i });
+      const submitBtn = within(modal).getByRole('button', { name: /Lançar na Refeição/i });
       fireEvent.click(submitBtn);
 
       expect(onAddFood).toHaveBeenCalledWith(
@@ -733,7 +772,7 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       );
     });
 
-    it('deve permitir copiar refeição com controle de porção e remoção de itens via CopyMealModal', () => {
+    it('deve permitir copiar refeição com controle de porção e remoção de itens via aba Copiar', () => {
       const onCopyMeal = vi.fn();
 
       render(
@@ -748,20 +787,18 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      // Clica em copiar café da manhã
-      const copyButtons = screen.getAllByTitle(/Copiar Refeição/i);
-      fireEvent.click(copyButtons[0]!);
-
-      // Modal de cópia com resumo de itens
+      // Clica em lançar no café da manhã e abre a aba Copiar
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Café da Manhã \/ Pré-Treino/i }));
       const modal = screen.getByRole('dialog');
-      expect(modal).toBeInTheDocument();
+      fireEvent.click(within(modal).getByRole('tab', { name: /^Copiar$/i }));
+
       expect(within(modal).getByText(/Ovos Inteiros/i)).toBeInTheDocument();
 
       // Ajusta porção de ovos de 100g para 150g
-      const eggsInput = screen.getByLabelText(/Porção de Ovos Inteiros/i);
+      const eggsInput = within(modal).getByLabelText(/Porção de Ovos Inteiros/i);
       fireEvent.change(eggsInput, { target: { value: '150' } });
 
-      const confirmBtn = screen.getByRole('button', { name: /Confirmar Cópia/i });
+      const confirmBtn = within(modal).getByRole('button', { name: /Confirmar Cópia/i });
       fireEvent.click(confirmBtn);
 
       expect(onCopyMeal).toHaveBeenCalledWith(
@@ -839,12 +876,15 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      // Seleciona a receita no select
-      const foodSelect = screen.getByLabelText(/Alimento Selecionado/i);
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+      // Seleciona a receita no select dentro do modal
+      const modal = screen.getByRole('dialog');
+      const foodSelect = within(modal).getByLabelText(/Alimento Selecionado/i);
       fireEvent.change(foodSelect, { target: { value: 'recipe_whey_bolo' } });
 
       // O botão de lançar por fração/porção (ícone ChefHat) deve aparecer
-      const fractionLogBtn = screen.getByRole('button', { name: /Lançar por Fração \/ Porção/i });
+      const fractionLogBtn = within(modal).getByRole('button', { name: /Lançar por Fração \/ Porção/i });
       expect(fractionLogBtn).toBeInTheDocument();
 
       fireEvent.click(fractionLogBtn);
@@ -854,8 +894,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
     });
   });
 
-  describe('Lista Fixa de Alimentos, Janela no Topo & Seleção para Lançamento (UX Refinada)', () => {
-    it('deve ter a Janela de Refeição como primeiro item do lançamento e lista fixa com 10 alimentos sugeridos da janela ativa', () => {
+  describe('Lista Fixa de Alimentos, Painel Global Colapsável & Modal por Refeição', () => {
+    it('deve manter a Busca Rápida Global fechada por padrão e carregar os 10 alimentos sugeridos ao expandir', () => {
       render(
         <MealBuilder
           meals={mockMeals}
@@ -868,11 +908,14 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      // 1. Janela de Refeição está presente
+      expect(screen.queryByTestId('search-results-list')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Busca Rápida Global/i }));
+
+      // 1. Janela de Refeição está presente ao expandir
       const windowSelect = screen.getByLabelText(/Janela de Refeição/i);
       expect(windowSelect).toBeInTheDocument();
 
-      // 2. A lista de resultado/alimentos é fixa e está sempre visível
+      // 2. A lista de resultado/alimentos aparece
       const listContainer = screen.getByTestId('search-results-list');
       expect(listContainer).toBeInTheDocument();
 
@@ -888,7 +931,7 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
       expect(within(listContainer).getByText(/Pão Integral 100%/i)).toBeInTheDocument();
     });
 
-    it('ao selecionar um item da lista fixa ele deve estar disponível no painel para ajuste de porção e lançamento', () => {
+    it('ao selecionar um item da lista dentro do modal ele deve estar disponível no painel para ajuste de porção e lançamento', () => {
       const onAddFood = vi.fn();
       render(
         <MealBuilder
@@ -902,20 +945,23 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+      const modal = screen.getByRole('dialog');
+
       // Clica em selecionar Batata-Doce da lista fixa
-      const selectBatataBtn = screen.getByRole('button', { name: /Selecionar Batata-Doce Cozida/i });
+      const selectBatataBtn = within(modal).getByRole('button', { name: /Selecionar Batata-Doce Cozida/i });
       fireEvent.click(selectBatataBtn);
 
       // Painel de alimento selecionado deve exibir Batata-Doce
-      const selectedDisplay = screen.getByTestId('selected-food-display');
+      const selectedDisplay = within(modal).getByTestId('selected-food-display');
       expect(within(selectedDisplay).getByText(/Batata-Doce Cozida/i)).toBeInTheDocument();
 
       // Altera gramas para 150g
-      const servingInput = screen.getByLabelText(/Porção \(Gramas\)/i);
+      const servingInput = within(modal).getByLabelText(/Porção \(Gramas\)/i);
       fireEvent.change(servingInput, { target: { value: '150' } });
 
       // Clica no botão Lançar do painel
-      const launchBtn = screen.getByRole('button', { name: /^Lançar$/i });
+      const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
       fireEvent.click(launchBtn);
 
       expect(onAddFood).toHaveBeenCalled();
@@ -925,8 +971,8 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
     });
   });
 
-  describe('Ações de Refeição Responsivas & Análise por Foto (Mobile Dropdown vs Desktop Inline)', () => {
-    it('deve renderizar botões de Foto da Refeição, Lançamento Rápido e Copiar no desktop', () => {
+  describe('Botão Único de Lançamento por Refeição & Abas do Modal', () => {
+    it('deve renderizar o botão "+ Lançar" em todas as 4 janelas de refeição substituindo o menu antigo', () => {
       render(
         <MealBuilder
           meals={mockMeals}
@@ -939,17 +985,14 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      const photoButtons = screen.getAllByRole('button', { name: /Foto da Refeição/i });
-      expect(photoButtons.length).toBeGreaterThan(0);
-
-      const quickMacroButtons = screen.getAllByRole('button', { name: /Lançamento Rápido de Macros/i });
-      expect(quickMacroButtons.length).toBeGreaterThan(0);
-
-      const copyButtons = screen.getAllByRole('button', { name: /Copiar Refeição/i });
-      expect(copyButtons.length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: /Lançar em Café da Manhã \/ Pré-Treino/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Lançar em Almoço/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Lançar em Lanche da Tarde/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Lançar em Jantar \/ Evento/i })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Ações da Refeição/i })).not.toBeInTheDocument();
     });
 
-    it('deve abrir menu suspenso no mobile com as opções Foto da Refeição, Lançamento Rápido e Copiar Refeição', () => {
+    it('deve abrir o modal na aba Itens com Texto/Voz, Foto, Resumo Macros e Copiar travados na refeição escolhida', () => {
       render(
         <MealBuilder
           meals={mockMeals}
@@ -962,36 +1005,17 @@ describe('MealBuilder (Módulo 3: Construtor de Refeições & Cronometer UX)', (
         />
       );
 
-      const menuButtons = screen.getAllByRole('button', { name: /Ações da Refeição/i });
-      expect(menuButtons.length).toBeGreaterThan(0);
+      fireEvent.click(screen.getByRole('button', { name: /Lançar em Jantar \/ Evento/i }));
+      const modal = screen.getByRole('dialog');
 
-      // Clica no primeiro menu mobile
-      fireEvent.click(menuButtons[0]);
+      expect(within(modal).getByText(/Lançar em Jantar \/ Evento/i)).toBeInTheDocument();
+      expect(within(modal).getByRole('tab', { name: /^Itens$/i })).toHaveAttribute('aria-selected', 'true');
 
-      expect(screen.getByRole('menu')).toBeInTheDocument();
-      expect(screen.getByRole('menuitem', { name: /Foto da Refeição \(IA\)/i })).toBeInTheDocument();
-      expect(screen.getByRole('menuitem', { name: /Lançamento Rápido/i })).toBeInTheDocument();
-      expect(screen.getByRole('menuitem', { name: /Copiar Refeição/i })).toBeInTheDocument();
-    });
+      fireEvent.click(within(modal).getByRole('tab', { name: /Foto \(IA\)/i }));
+      expect(within(modal).getByText(/Escolher da Galeria/i)).toBeInTheDocument();
 
-    it('deve abrir o modal PhotoMealModal ao acionar Foto da Refeição', () => {
-      render(
-        <MealBuilder
-          meals={mockMeals}
-          onAddFood={vi.fn()}
-          onRemoveFood={vi.fn()}
-          onCopyMeal={vi.fn()}
-          onAutoCompleteProtein={vi.fn()}
-          missingProtein={20}
-          remainingCalories={400}
-        />
-      );
-
-      const photoButton = screen.getAllByRole('button', { name: /Foto da Refeição/i })[0];
-      fireEvent.click(photoButton);
-
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(screen.getByText(/Foto da Refeição \(IA\)/i)).toBeInTheDocument();
+      fireEvent.click(within(modal).getByRole('tab', { name: /Texto \/ Voz \(IA\)/i }));
+      expect(within(modal).getByLabelText(/Descreva os alimentos e quantidades/i)).toBeInTheDocument();
     });
   });
 });

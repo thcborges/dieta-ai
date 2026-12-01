@@ -64,7 +64,7 @@ describe('Diagramação Mobile & Tipografia (MacroMetrics Pro Mobile Layout)', (
     expect(header?.className).toContain('items-center');
   });
 
-  it('deve abrir o menu de ações mobile no topo direito e fechá-lo ao tocar no backdrop externo', () => {
+  it('deve abrir o modal unificado ao clicar no botão Lançar da refeição exibindo as 5 abas roláveis', () => {
     render(
       <MealBuilder
         meals={dummyMeals}
@@ -78,24 +78,15 @@ describe('Diagramação Mobile & Tipografia (MacroMetrics Pro Mobile Layout)', (
       />
     );
 
-    const menuButtons = screen.getAllByRole('button', { name: /Ações da Refeição/i });
-    expect(menuButtons.length).toBeGreaterThan(0);
+    const launchBtn = screen.getByRole('button', { name: /Lançar em Café da Manhã \/ Pré-Treino/i });
+    fireEvent.click(launchBtn);
 
-    // Clica para abrir o menu da primeira janela (breakfast)
-    fireEvent.click(menuButtons[0]);
-
-    // O menu deve estar visível com suas opções
-    expect(screen.getByRole('menuitem', { name: /Foto da Refeição \(IA\)/i })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: /Lançamento Rápido/i })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: /Copiar Refeição/i })).toBeInTheDocument();
-
-    // Deve existir um backdrop para fechar ao tocar fora
-    const backdrop = document.querySelector('.fixed.inset-0.z-20');
-    expect(backdrop).toBeInTheDocument();
-
-    // Clica no backdrop para fechar
-    fireEvent.click(backdrop!);
-    expect(screen.queryByRole('menuitem', { name: /Foto da Refeição \(IA\)/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Itens$/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Texto \/ Voz \(IA\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Foto \(IA\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Resumo Macros/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Copiar$/i })).toBeInTheDocument();
   });
 
   it('deve diagramar o MacroSummary com grid responsivo otimizado para celular (grid-cols-2 no mobile)', () => {

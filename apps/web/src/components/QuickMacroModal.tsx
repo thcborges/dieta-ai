@@ -15,6 +15,7 @@ export interface QuickMacroModalProps {
   windowKey: MealWindow;
   onClose: () => void;
   onSave: (food: LoggedFood) => void;
+  embedded?: boolean;
 }
 
 export const QuickMacroModal: React.FC<QuickMacroModalProps> = ({
@@ -22,6 +23,7 @@ export const QuickMacroModal: React.FC<QuickMacroModalProps> = ({
   windowKey,
   onClose,
   onSave,
+  embedded = false,
 }) => {
   const [description, setDescription] = useState('');
   const [calories, setCalories] = useState<number | ''>('');
@@ -84,50 +86,19 @@ export const QuickMacroModal: React.FC<QuickMacroModalProps> = ({
     onClose();
   };
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="quick-macro-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
-    >
-      <div className="bg-m3-surface-container-high border border-m3-outline rounded-2xl p-5 max-w-md w-full text-m3-on-surface shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-        {/* Cabeçalho do Modal */}
-        <div className="flex items-center justify-between pb-3 border-b border-m3-outline-variant/50 mb-4">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
-              <Zap className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 id="quick-macro-title" className="text-sm font-semibold text-m3-on-surface">
-                Lançamento Rápido de Macros
-              </h3>
-              <p className="text-[11px] text-m3-outline font-mono">
-                {WINDOW_LABELS[windowKey]}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="text-m3-outline hover:text-m3-on-surface p-1 rounded-lg transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+  const formContent = (
+    <>
+      <p className="text-xs text-m3-outline mb-4 leading-relaxed">
+        Informe os macronutrientes totais estimados da refeição (ex: retorno da análise do Gemini por foto do prato ou estimativa rápida).
+      </p>
+
+      {errorMessage && (
+        <div className="mb-4 p-2.5 rounded-xl bg-red-950/40 text-red-300 border border-red-800/50 text-xs">
+          {errorMessage}
         </div>
+      )}
 
-        <p className="text-xs text-m3-outline mb-4 leading-relaxed">
-          Informe os macronutrientes totais estimados da refeição (ex: retorno da análise do Gemini por foto do prato ou estimativa rápida).
-        </p>
-
-        {errorMessage && (
-          <div className="mb-4 p-2.5 rounded-xl bg-red-950/40 text-red-300 border border-red-800/50 text-xs">
-            {errorMessage}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="quick-macro-description"
@@ -293,6 +264,46 @@ export const QuickMacroModal: React.FC<QuickMacroModalProps> = ({
             </button>
           </div>
         </form>
+    </>
+  );
+
+  if (embedded) {
+    return formContent;
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quick-macro-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
+    >
+      <div className="bg-m3-surface-container-high border border-m3-outline rounded-2xl p-5 max-w-md w-full text-m3-on-surface shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+        {/* Cabeçalho do Modal */}
+        <div className="flex items-center justify-between pb-3 border-b border-m3-outline-variant/50 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
+              <Zap className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 id="quick-macro-title" className="text-sm font-semibold text-m3-on-surface">
+                Lançamento Rápido de Macros
+              </h3>
+              <p className="text-[11px] text-m3-outline font-mono">
+                {WINDOW_LABELS[windowKey]}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="text-m3-outline hover:text-m3-on-surface p-1 rounded-lg transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        {formContent}
       </div>
     </div>
   );

@@ -7,7 +7,6 @@ import {
   getLocalDateString,
   getRollingDays,
   canonicalizeUserId,
-  type EventBufferInput,
   type MealWindow,
   type FoodItem,
   type RecipeInput,
@@ -18,7 +17,6 @@ import {
 import { MacroSummary } from './components/MacroSummary.js';
 import { AuditorBanner } from './components/AuditorBanner.js';
 import { WeeklyThermometerCard } from './components/WeeklyThermometerCard.js';
-import { ReverseBufferCard } from './components/ReverseBufferCard.js';
 import { MealBuilder, type LoggedFood, type MealMap } from './components/MealBuilder.js';
 import { AccountManagementModal } from './components/AccountManagementModal.js';
 import { AdminTokenDashboard } from './components/AdminTokenDashboard.js';
@@ -218,9 +216,6 @@ export default function App() {
     window.location.hash = path;
     setCurrentPath(path);
   };
-
-  // Evento Social Alocado (Buffer Reverso)
-  const [activeEvent, setActiveEvent] = useState<EventBufferInput | null>(null);
 
   // Histórico de datas preenchidas e resumo semanal vindo do Firestore
   const [recordedDates, setRecordedDates] = useState<string[]>([]);
@@ -842,31 +837,15 @@ export default function App() {
   // Totais consumidos no dia
   const allFoods = Object.values(meals).flat();
   const currentTotals = {
-    calories:
-      allFoods.reduce((acc, f) => acc + f.calories, 0) + (activeEvent ? activeEvent.calories : 0),
+    calories: allFoods.reduce((acc, f) => acc + f.calories, 0),
     proteinGrams:
-      Math.round(
-        (allFoods.reduce((acc, f) => acc + f.protein, 0) +
-          (activeEvent ? activeEvent.proteinGrams : 0)) *
-          10
-      ) / 10,
+      Math.round(allFoods.reduce((acc, f) => acc + f.protein, 0) * 10) / 10,
     carbGrams:
-      Math.round(
-        (allFoods.reduce((acc, f) => acc + f.carbs, 0) +
-          (activeEvent ? activeEvent.carbGrams : 0)) *
-          10
-      ) / 10,
+      Math.round(allFoods.reduce((acc, f) => acc + f.carbs, 0) * 10) / 10,
     fatGrams:
-      Math.round(
-        (allFoods.reduce((acc, f) => acc + f.fat, 0) + (activeEvent ? activeEvent.fatGrams : 0)) *
-          10
-      ) / 10,
+      Math.round(allFoods.reduce((acc, f) => acc + f.fat, 0) * 10) / 10,
     fiberGrams:
-      Math.round(
-        (allFoods.reduce((acc, f) => acc + (f.fiber || 0), 0) +
-          (activeEvent?.fiberGrams ?? 0)) *
-          10
-      ) / 10,
+      Math.round(allFoods.reduce((acc, f) => acc + (f.fiber || 0), 0) * 10) / 10,
   };
 
   // Auditoria Lógica em tempo real
@@ -1239,13 +1218,6 @@ export default function App() {
           dailySurplusKcal={macroSettings.dailySurplusKcal}
           tolerancePercent={macroSettings.tolerancePercent ?? 3}
           days={rolling7Days}
-        />
-
-        {/* Simulador de Buffer de Evento Social (Engenharia Reversa) */}
-        <ReverseBufferCard
-          dailyTarget={targetMacros}
-          activeEvent={activeEvent}
-          onSelectEvent={setActiveEvent}
         />
 
         {/* Construtor de Refeições com UX Cronometer */}

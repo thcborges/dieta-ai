@@ -33,5 +33,5 @@ pnpm --filter @dieta-ai/web test:e2e
 1. **Bloqueio de Não Autenticados:** Garante que visitantes anônimos não consigam registrar alimentos ou acessar o diário.
 2. **Autenticação e Inicialização de Sessão:** Simula o login Google, verifica a persistência de perfil e armazenamento isolado por usuário.
 3. **Cálculo Dinâmico de Fibras:** Testa a alteração da idade e o preenchimento automático das metas da DRI.
-4. **Buffer Reverso & Solver:** Aloca eventos de Pizza ou Churrasco e executa o botão "Auto-Completar Proteína" garantindo a convergência dos macronutrientes.
+4. **Solver de Proteína:** Executa o botão "Auto-Completar Proteína" garantindo a convergência dos macronutrientes.
 5. **Responsividade & Usabilidade:** Testa elementos em telas mobile (390px) e desktop (1280px), verificando contraste M3 e ausência de overflow horizontal.

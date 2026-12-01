@@ -16,9 +16,11 @@
     "cap:open": "cap open android"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^6.0.1",
     "@capacitor/android": "^6.2.2",
     "@capacitor/core": "^6.2.2",
     "@dieta-ai/core": "workspace:*",
+    "@huggingface/transformers": "^4.3.2",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "lucide-react": "^1.16.0",

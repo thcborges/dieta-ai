@@ -33,7 +33,6 @@ export default defineConfig({
         collapsed: false,
         items: [
           { text: '1. Motor Biométrico & Fibras', link: '/guide/biometrics' },
-          { text: '2. Buffer Reverso & Eventos', link: '/guide/reverse-buffer' },
           { text: '3. Construtor & Solver de Proteína', link: '/guide/meal-builder' },
           { text: '4. Auditor Lógico Implacável', link: '/guide/logic-auditor' },
           { text: '5. Banco de Calorias Semanal', link: '/guide/calorie-bank' },

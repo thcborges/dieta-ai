@@ -6,7 +6,7 @@ describe('@dieta-ai/core index exports', () => {
     expect(Core.calculateBMR).toBeDefined();
     expect(Core.calculateTDEE).toBeDefined();
     expect(Core.calculateMacroTargets).toBeDefined();
-    expect(Core.calculateEventBuffer).toBeDefined();
+    expect((Core as Record<string, unknown>).calculateEventBuffer).toBeUndefined();
     expect(Core.solveProteinDeficit).toBeDefined();
     expect(Core.auditDailyIntake).toBeDefined();
     expect(Core.calculateLgpdDeletionDeadline).toBeDefined();
@@ -15,6 +15,6 @@ describe('@dieta-ai/core index exports', () => {
     expect(Core.calculateRecipeMacros).toBeDefined();
     expect(Core.getMealFrequentFoodSuggestions).toBeDefined();
     expect(Core.PREPOPULATED_FOODS).toBeDefined();
-    expect(Core.EVENT_PRESETS).toBeDefined();
+    expect((Core as Record<string, unknown>).EVENT_PRESETS).toBeUndefined();
   });
 });

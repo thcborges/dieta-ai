@@ -8,7 +8,8 @@ test.describe('Cadastro e Consulta de Alimentos com Cache e Open Food Facts (UX 
     if (await loginButton.isVisible({ timeout: 5000 }).catch(() => false)) {
       await loginButton.click();
     }
-    await expect(page.getByText('Lançamento Rápido de Alimentos')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Diário Alimentar & Atalhos')).toBeVisible({ timeout: 10000 });
+    await page.getByRole('button', { name: /Busca Rápida Global/i }).click();
   });
 
   test('deve priorizar itens comuns no select e permitir cadastrar novo alimento via modal M3', async ({ page }) => {
@@ -35,7 +36,7 @@ test.describe('Cadastro e Consulta de Alimentos com Cache e Open Food Facts (UX 
 
     // 5. O alimento salvo deve exibir feedback de sucesso e ser lançado no diário
     await expect(page.getByText(/cadastrado com sucesso/i)).toBeVisible();
-    await page.getByRole('button', { name: /Lançar/i }).click();
+    await page.getByRole('button', { name: /^Lançar$/i }).click();
 
     // Alimento lançado deve aparecer na lista de itens da janela
     await expect(page.locator('div.font-medium').filter({ hasText: 'Peito de Frango Desfiado Defumado' })).toBeVisible();
