@@ -7,7 +7,7 @@ test.describe('Persistência do Diário Alimentar no Firestore (Offline-first & 
     if (await loginButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       await loginButton.click();
     }
-    await expect(page.getByText('Lançamento Rápido de Alimentos')).toBeVisible();
+    await expect(page.getByText('Diário Alimentar & Atalhos')).toBeVisible();
   });
 
   test('deve exibir o seletor de data e persistir alimentos no diário através de recarregamentos', async ({ page }) => {
@@ -15,16 +15,19 @@ test.describe('Persistência do Diário Alimentar no Firestore (Offline-first & 
     const datePicker = page.locator('#diary-date-picker');
     await expect(datePicker).toBeVisible();
 
-    // 2. Lança alimento na janela ativa
-    const launchButton = page.getByRole('button', { name: /Lançar/i });
+    // 2. Abre o modal de lançamento da janela Almoço e lança item
+    await page.getByRole('button', { name: /Lançar em Almoço/i }).click();
+    const modal = page.getByRole('dialog');
+    const launchButton = modal.getByRole('button', { name: /^Lançar$/i });
     await expect(launchButton).toBeVisible();
     await launchButton.click();
+    await modal.getByRole('button', { name: /Fechar/i }).click();
 
     // 3. Recarrega a página para simular persistência duradoura
     await page.reload();
 
     // 4. Confirma que o usuário continua autenticado e os alimentos persistem no diário
-    await expect(page.getByText('Lançamento Rápido de Alimentos')).toBeVisible();
+    await expect(page.getByText('Diário Alimentar & Atalhos')).toBeVisible();
     await expect(page.locator('#diary-date-picker')).toBeVisible();
   });
 });

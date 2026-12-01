@@ -216,12 +216,16 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     // Modal fechou
     expect(screen.queryByText(/Cadastrar Novo Alimento/i)).not.toBeInTheDocument();
 
-    // Alimento cadastrado foi selecionado no select
-    const select = screen.getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
+    // Abre o modal de lançamento do Almoço para visualizar e lançar o alimento cadastrado
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+
+    // Seleciona o alimento cadastrado na lista ou select dentro do modal e lança
+    const modal = screen.getByRole('dialog');
+    const select = within(modal).getByLabelText(/Alimento Selecionado/i) as HTMLSelectElement;
     expect(select.value).toContain('custom_');
 
-    // Lança o alimento na janela de refeição ativa (Almoço)
-    const launchBtn = screen.getByRole('button', { name: /Lançar/i });
+    // Lança o alimento no Almoço
+    const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
     fireEvent.click(launchBtn);
 
     // Deve estar visível na lista de alimentos consumidos
@@ -296,8 +300,10 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
     const persistedFood = await screen.findByText(/Sassami Persistido Firestore/i);
     expect(persistedFood).toBeInTheDocument();
 
-    // Dispara adição de outro alimento para verificar persistência PUT
-    const launchBtn = screen.getByRole('button', { name: /Lançar/i });
+    // Dispara adição de outro alimento pelo modal do Almoço para verificar persistência PUT
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+    const modal = screen.getByRole('dialog');
+    const launchBtn = within(modal).getByRole('button', { name: /^Lançar$/i });
     fireEvent.click(launchBtn);
 
     // Verifica que PUT foi disparado
@@ -375,13 +381,13 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
 
     expect(await screen.findByText(/Orçamento Diário de Macronutrientes/i)).toBeInTheDocument();
 
-    // Clica no botão de raio do almoço
-    const quickMacroBtns = screen.getAllByTitle(/Lançamento Rápido de Macros/i);
-    expect(quickMacroBtns.length).toBe(4);
-    fireEvent.click(quickMacroBtns[1]!); // Almoço
+    // Clica no botão Lançar do almoço e abre a aba Resumo Macros
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
 
-    // Modal de macros rápidos abre
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // Modal unificado abre -> seleciona aba Resumo Macros
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('tab', { name: /Resumo Macros/i }));
     fireEvent.change(screen.getByLabelText(/Descrição \/ Nome da Refeição/i), {
       target: { value: 'Prato Executivo Análise Gemini' },
     });
@@ -458,12 +464,13 @@ describe('MacroMetrics Pro App (Fluxo de Autenticação, Controle de Macros & La
 
     render(<App />);
 
-    // Clica em copiar refeição do almoço
-    const copyBtns = screen.getAllByTitle(/Copiar Refeição/i);
-    fireEvent.click(copyBtns[1]!); // Almoço
+    // Clica em Lançar em Almoço e alterna para a aba Copiar
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('tab', { name: /^Copiar$/i }));
 
     // Seleciona Ontem como data de origem dentro do modal
-    const yesterdayBtns = screen.getAllByRole('button', { name: /Ontem/i });
+    const yesterdayBtns = within(dialog).getAllByRole('button', { name: /Ontem/i });
     fireEvent.click(yesterdayBtns[yesterdayBtns.length - 1]!);
 
     // Deve carregar os itens de ontem

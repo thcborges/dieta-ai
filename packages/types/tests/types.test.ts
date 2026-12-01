@@ -100,4 +100,35 @@ describe('Shared Types Package', () => {
     expect(response.summary.totalTokens).toBe(1000);
     expect(response.userList).toContain('User_abc123');
   });
+
+  it('deve suportar feature text_meal e TextMealAnalysisResult para análise por texto/voz', () => {
+    const feature: import('../src/index.js').AIFeatureType = 'text_meal';
+    const textMealResult: import('../src/index.js').TextMealAnalysisResult = {
+      isFoodIdentified: true,
+      feedbackMessage: 'Refeição identificada.',
+      items: [
+        {
+          name: 'Filé de Frango Grelhado',
+          hasExplicitMeasure: true,
+          explicitGrams: 200,
+          suggestedGrams: 200,
+          confidence: 'high',
+          per100g: { calories: 159, protein: 32, carbs: 0, fat: 3.2, fiber: 0 },
+        },
+        {
+          name: 'Arroz Branco Cozido',
+          hasExplicitMeasure: false,
+          explicitGrams: null,
+          suggestedGrams: 150,
+          confidence: 'medium',
+          clarificationNote: 'Medida não informada; porção padrão sugerida de 150g.',
+          per100g: { calories: 130, protein: 2.7, carbs: 28.2, fat: 0.3, fiber: 0.4 },
+        },
+      ],
+    };
+
+    expect(feature).toBe('text_meal');
+    expect(textMealResult.items[0]?.hasExplicitMeasure).toBe(true);
+    expect(textMealResult.items[1]?.explicitGrams).toBeNull();
+  });
 });

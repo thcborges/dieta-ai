@@ -317,10 +317,14 @@ export const AdminTokenDashboard: React.FC<AdminTokenDashboardProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-4 text-[11px] text-m3-outline">
+            <div className="flex flex-wrap items-center gap-4 text-[11px] text-m3-outline">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded bg-purple-500 inline-block" />
                 <span>Foto Refeição</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded bg-sky-500 inline-block" />
+                <span>Texto / Voz (IA)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded bg-amber-500 inline-block" />
@@ -339,6 +343,7 @@ export const AdminTokenDashboard: React.FC<AdminTokenDashboardProps> = ({
                 {dailySeries.map(day => {
                   const barHeightPct = Math.max(8, Math.round((day.totalTokens / maxDailyTokens) * 100));
                   const photoPct = day.totalTokens > 0 ? (day.photoTokens / day.totalTokens) * 100 : 0;
+                  const textMealPct = day.totalTokens > 0 ? ((day.textMealTokens || 0) / day.totalTokens) * 100 : 0;
                   const foodPct = day.totalTokens > 0 ? (day.foodEstimateTokens / day.totalTokens) * 100 : 0;
 
                   return (
@@ -363,6 +368,13 @@ export const AdminTokenDashboard: React.FC<AdminTokenDashboardProps> = ({
                             style={{ height: `${photoPct}%` }}
                             className="w-full bg-purple-500/80"
                             title={`Foto: ${day.photoTokens} tokens`}
+                          />
+                        )}
+                        {textMealPct > 0 && (
+                          <div
+                            style={{ height: `${textMealPct}%` }}
+                            className="w-full bg-sky-500/80"
+                            title={`Texto/Voz: ${day.textMealTokens || 0} tokens`}
                           />
                         )}
                         {foodPct > 0 && (

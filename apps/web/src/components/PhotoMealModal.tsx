@@ -127,6 +127,7 @@ interface PhotoMealModalProps {
   onAddFood: (window: MealWindow, item: LoggedFood) => void;
   token?: string;
   userId?: string;
+  embedded?: boolean;
 }
 
 export const PhotoMealModal: React.FC<PhotoMealModalProps> = ({
@@ -136,6 +137,7 @@ export const PhotoMealModal: React.FC<PhotoMealModalProps> = ({
   onAddFood,
   token: propsToken,
   userId: propsUserId,
+  embedded = false,
 }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -342,55 +344,9 @@ export const PhotoMealModal: React.FC<PhotoMealModalProps> = ({
     onClose();
   };
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="photo-meal-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
-    >
-      <div className="relative w-full max-w-lg bg-m3-surface-container border border-m3-outline-variant/60 rounded-3xl shadow-2xl p-4 sm:p-6 text-m3-on-surface overflow-hidden max-h-[90vh] flex flex-col">
-        {/* Header do Modal */}
-        <div className="flex items-center justify-between pb-4 border-b border-m3-outline-variant/40 shrink-0">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-            {step === 2 && (
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="p-1 rounded-full text-m3-outline hover:text-m3-on-surface hover:bg-m3-surface-container-high transition-colors shrink-0"
-                title="Voltar para a Foto"
-                aria-label="Voltar para a Foto"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            )}
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
-              <Camera className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h2 id="photo-meal-modal-title" className="text-base font-semibold text-m3-on-surface truncate">
-                {step === 1 ? 'Foto da Refeição (IA)' : 'Revisão dos Itens Identificados'}
-              </h2>
-              <p className="text-xs text-m3-outline truncate">
-                {step === 1
-                  ? 'Envie a foto do seu prato para estimativa precisa'
-                  : 'Ajuste as porções em gramas e confirme o lançamento'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="p-1.5 rounded-full text-m3-outline hover:text-m3-on-surface hover:bg-m3-surface-container-high transition-colors shrink-0"
-            title="Fechar"
-            aria-label="Fechar"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Corpo do Modal */}
-        <div className="overflow-y-auto flex-1 py-4 space-y-4">
+  const bodyContent = (
+    <div className="space-y-4">
+      <div className="overflow-y-auto space-y-4">
           {errorMessage && (
             <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs animate-in fade-in duration-150">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -672,6 +628,60 @@ export const PhotoMealModal: React.FC<PhotoMealModalProps> = ({
             </>
           )}
         </div>
+      </div>
+  );
+
+  if (embedded) {
+    return bodyContent;
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="photo-meal-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+    >
+      <div className="relative w-full max-w-lg bg-m3-surface-container border border-m3-outline-variant/60 rounded-3xl shadow-2xl p-4 sm:p-6 text-m3-on-surface overflow-hidden max-h-[90vh] flex flex-col">
+        {/* Header do Modal */}
+        <div className="flex items-center justify-between pb-4 border-b border-m3-outline-variant/40 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            {step === 2 && (
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="p-1 rounded-full text-m3-outline hover:text-m3-on-surface hover:bg-m3-surface-container-high transition-colors shrink-0"
+                title="Voltar para a Foto"
+                aria-label="Voltar para a Foto"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            )}
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+              <Camera className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 id="photo-meal-modal-title" className="text-base font-semibold text-m3-on-surface truncate">
+                {step === 1 ? 'Foto da Refeição (IA)' : 'Revisão dos Itens Identificados'}
+              </h2>
+              <p className="text-xs text-m3-outline truncate">
+                {step === 1
+                  ? 'Envie a foto do seu prato para estimativa precisa'
+                  : 'Ajuste as porções em gramas e confirme o lançamento'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="p-1.5 rounded-full text-m3-outline hover:text-m3-on-surface hover:bg-m3-surface-container-high transition-colors shrink-0"
+            title="Fechar"
+            aria-label="Fechar"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="overflow-y-auto flex-1 pt-4">{bodyContent}</div>
       </div>
     </div>
   );

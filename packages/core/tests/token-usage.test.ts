@@ -43,4 +43,42 @@ describe('Token Usage Types & Contracts (@dieta-ai/core)', () => {
     expect(res.summary.totalTokens).toBe(2000);
     expect(res.userList).toContain('User_abc');
   });
+
+  it('deve aceitar feature text_meal nos contratos de uso de tokens', () => {
+    const feature: AIFeatureType = 'text_meal';
+    const res: AdminTokenUsageResponse = {
+      summary: {
+        totalTokens: 500,
+        promptTokens: 350,
+        candidatesTokens: 150,
+        estimatedCostUsd: 0.00007,
+        avgTokensPhotoMeal: 0,
+        avgTokensFoodEstimate: 0,
+        avgTokensTextMeal: 500,
+        projectedMonthlyTokensPerUser: 15000,
+        totalRequests: 1,
+        totalPhotoRequests: 0,
+        totalFoodEstimateRequests: 0,
+        totalTextMealRequests: 1,
+      },
+      dailySeries: [
+        {
+          date: '2026-12-01',
+          totalTokens: 500,
+          photoTokens: 0,
+          foodEstimateTokens: 0,
+          textMealTokens: 500,
+          costUsd: 0.00007,
+          requestsCount: 1,
+        },
+      ],
+      userList: ['User_txt'],
+      startDate: '2026-12-01',
+      endDate: '2026-12-01',
+    };
+
+    expect(feature).toBe('text_meal');
+    expect(res.summary.totalTextMealRequests).toBe(1);
+    expect(res.dailySeries[0]?.textMealTokens).toBe(500);
+  });
 });

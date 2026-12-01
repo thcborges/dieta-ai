@@ -12,8 +12,13 @@ O dia é organizado em quatro janelas temporais de alta aderência:
 3. **Lanche da Tarde**
 4. **Jantar / Evento**
 
-### Sugestões Contextuais por Refeição
-Para eliminar atrito na busca, os alimentos sugeridos priorizam a frequência de consumo específica da janela. Alimentos habituais do café da manhã (como ovos, pão e café com whey) não poluem as sugestões do almoço.
+### Sugestões Contextuais & Modal Unificado por Refeição
+Para eliminar lançamentos acidentais na refeição errada, cada janela conta com o botão **`+ Lançar`** travado na refeição selecionada, abrindo um modal unificado com 5 abas roláveis no mobile:
+1. **Itens (Cronometer):** Busca no banco local e Open Food Facts, leitor de código de barras e alimentos frequentes daquela janela.
+2. **Texto / Voz (IA):** Ditado por voz híbrido para dispositivos móveis (Speech Recognition nativo com fallback automático local via Whisper WASM) e análise via Vertex AI (`@macro-metrics-refeicao`), deixando itens sem medida em branco para confirmação explícita ou aceite com 1 toque.
+3. **Foto (IA):** Análise multimodal do prato.
+4. **Resumo Macros:** Entrada direta de totais de calorias e macronutrientes.
+5. **Copiar:** Duplicação controlada de itens de outro horário ou dia.
 
 ---
 

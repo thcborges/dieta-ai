@@ -153,7 +153,15 @@ export class TokenUsageService {
     // Agrupamento diário
     const dailyMap = new Map<
       string,
-      { totalTokens: number; photoTokens: number; foodEstimateTokens: number; promptTokens: number; candidatesTokens: number; count: number }
+      {
+        totalTokens: number;
+        photoTokens: number;
+        foodEstimateTokens: number;
+        textMealTokens: number;
+        promptTokens: number;
+        candidatesTokens: number;
+        count: number;
+      }
     >();
 
     let totalTokens = 0;
@@ -163,6 +171,8 @@ export class TokenUsageService {
     let totalPhotoRequests = 0;
     let totalFoodEstimateTokens = 0;
     let totalFoodEstimateRequests = 0;
+    let totalTextMealTokens = 0;
+    let totalTextMealRequests = 0;
 
     const distinctUsersInPeriod = new Set<string>();
 
@@ -178,12 +188,16 @@ export class TokenUsageService {
       } else if (r.feature === 'food_estimate') {
         totalFoodEstimateTokens += r.totalTokens;
         totalFoodEstimateRequests += 1;
+      } else if (r.feature === 'text_meal') {
+        totalTextMealTokens += r.totalTokens;
+        totalTextMealRequests += 1;
       }
 
       const currentDay = dailyMap.get(r.date) || {
         totalTokens: 0,
         photoTokens: 0,
         foodEstimateTokens: 0,
+        textMealTokens: 0,
         promptTokens: 0,
         candidatesTokens: 0,
         count: 0,
@@ -198,6 +212,8 @@ export class TokenUsageService {
         currentDay.photoTokens += r.totalTokens;
       } else if (r.feature === 'food_estimate') {
         currentDay.foodEstimateTokens += r.totalTokens;
+      } else if (r.feature === 'text_meal') {
+        currentDay.textMealTokens += r.totalTokens;
       }
 
       dailyMap.set(r.date, currentDay);
@@ -209,6 +225,7 @@ export class TokenUsageService {
         totalTokens: data.totalTokens,
         photoTokens: data.photoTokens,
         foodEstimateTokens: data.foodEstimateTokens,
+        textMealTokens: data.textMealTokens,
         costUsd: this.calculateCostUsd(data.promptTokens, data.candidatesTokens),
         requestsCount: data.count,
       }))
@@ -219,6 +236,8 @@ export class TokenUsageService {
       totalPhotoRequests > 0 ? Math.round(totalPhotoTokens / totalPhotoRequests) : 0;
     const avgTokensFoodEstimate =
       totalFoodEstimateRequests > 0 ? Math.round(totalFoodEstimateTokens / totalFoodEstimateRequests) : 0;
+    const avgTokensTextMeal =
+      totalTextMealRequests > 0 ? Math.round(totalTextMealTokens / totalTextMealRequests) : 0;
 
     // Cálculo da projeção mensal individual
     const distinctDays = Math.max(1, dailySeries.length);
@@ -235,10 +254,12 @@ export class TokenUsageService {
       estimatedCostUsd,
       avgTokensPhotoMeal,
       avgTokensFoodEstimate,
+      avgTokensTextMeal,
       projectedMonthlyTokensPerUser,
       totalRequests,
       totalPhotoRequests,
       totalFoodEstimateRequests,
+      totalTextMealRequests,
     };
 
     const todayStr = new Date().toISOString().split('T')[0];

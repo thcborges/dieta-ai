@@ -1,4 +1,28 @@
-export type AIFeatureType = 'photo_meal' | 'food_estimate';
+export type AIFeatureType = 'photo_meal' | 'food_estimate' | 'text_meal';
+
+export interface TextMealNutritionalDensity {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+}
+
+export interface TextMealAnalyzedItem {
+  name: string;
+  hasExplicitMeasure: boolean;
+  explicitGrams: number | null;
+  suggestedGrams: number;
+  confidence: 'high' | 'medium' | 'low';
+  clarificationNote?: string;
+  per100g: TextMealNutritionalDensity;
+}
+
+export interface TextMealAnalysisResult {
+  isFoodIdentified: boolean;
+  feedbackMessage: string;
+  items: TextMealAnalyzedItem[];
+}
 
 export interface TokenUsageRecord {
   id: string;
@@ -17,6 +41,7 @@ export interface TokenUsageDailyPoint {
   totalTokens: number;
   photoTokens: number;
   foodEstimateTokens: number;
+  textMealTokens?: number;
   costUsd: number;
   requestsCount: number;
 }
@@ -28,10 +53,12 @@ export interface TokenUsageMetrics {
   estimatedCostUsd: number;
   avgTokensPhotoMeal: number;
   avgTokensFoodEstimate: number;
+  avgTokensTextMeal?: number;
   projectedMonthlyTokensPerUser: number;
   totalRequests: number;
   totalPhotoRequests: number;
   totalFoodEstimateRequests: number;
+  totalTextMealRequests?: number;
 }
 
 export interface AdminTokenUsageResponse {

@@ -174,8 +174,10 @@ describe('Isolamento de Diário de Refeições por Conta de Usuário (Regressão
     fireEvent.change(screen.getByLabelText(/Proteínas \(100g\)/i), { target: { value: '25' } });
     fireEvent.click(screen.getByRole('button', { name: /Salvar Alimento/i }));
 
-    // Verifica que está disponível no select do Usuário A
+    // Abre o modal de lançamento do Almoço do Usuário A e verifica que está disponível
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
     expect(screen.getByRole('option', { name: /Panqueca Secreta User A/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Fechar/i }));
 
     // Logout Usuário A
     fireEvent.click(screen.getByRole('button', { name: /Sair/i }));
@@ -193,7 +195,8 @@ describe('Isolamento de Diário de Refeições por Conta de Usuário (Regressão
 
     render(<App />);
 
-    // Usuário B NÃO deve ter acesso nem ver o alimento customizado não-validado do Usuário A
+    // Usuário B abre o modal e NÃO deve ter acesso ao alimento customizado não-validado do Usuário A
+    fireEvent.click(screen.getByRole('button', { name: /Lançar em Almoço/i }));
     expect(screen.queryByRole('option', { name: /Panqueca Secreta User A/i })).not.toBeInTheDocument();
   });
 });
